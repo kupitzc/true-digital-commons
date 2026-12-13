@@ -1,0 +1,150 @@
+{
+  "schema_version": "tdc.jcs-vectors.v1",
+  "standard": "RFC 8785 (JSON Canonicalization Scheme)",
+  "vectors": [
+    {
+      "id": "rfc8785-section-3-2-3-utf16-key-order",
+      "description": "RFC 8785 section 3.2.3 object property sorting by UTF-16 code units (U+1F600 sorts before U+FB33).",
+      "input": {
+        "\u20ac": "Euro Sign",
+        "\r": "Carriage Return",
+        "1": "One Number",
+        "\u0080": "Control",
+        "\ufb33": "Hebrew Letter Dalet With Dagesh",
+        "\ud83d\ude00": "Emoji: Grinning Face"
+      },
+      "expected_canonical": "{\"\\r\":\"Carriage Return\",\"1\":\"One Number\",\"\u0080\":\"Control\",\"\u20ac\":\"Euro Sign\",\"\ud83d\ude00\":\"Emoji: Grinning Face\",\"\ufb33\":\"Hebrew Letter Dalet With Dagesh\"}",
+      "expected_sha256": "ab2f5326f9d7063c5b0db5c38e0e8362bf7a4769fe5c32de449a76e8d96b0a6c"
+    },
+    {
+      "id": "rfc8785-numbers-zero-negzero-integer-floats",
+      "description": "Zero, negative zero (-0.0 -> 0), integer-valued floats (1.0 -> 1, -1.0 -> -1), and trailing decimal zero stripping.",
+      "input": {
+        "z_pos": 0.0,
+        "z_neg": -0.0,
+        "z_int": 0,
+        "one_f": 1.0,
+        "neg_one_f": -1.0,
+        "half": 4.5
+      },
+      "expected_canonical": "{\"half\":4.5,\"neg_one_f\":-1,\"one_f\":1,\"z_int\":0,\"z_neg\":0,\"z_pos\":0}",
+      "expected_sha256": "42e5c95e4d6d28c826138977d601d063e8fa01659a5fda0b1c4f6efa72d61b1b"
+    },
+    {
+      "id": "rfc8785-numbers-es6-thresholds",
+      "description": "Exact ES6 / RFC 8785 scientific-notation boundaries (1e-5 and 1e-6 fixed; 1e-7 scientific; 1e20 fixed; 1e21 scientific).",
+      "input": {
+        "e_m5": 1e-05,
+        "e_m6": 1e-06,
+        "e_m7": 1e-07,
+        "e_20": 1e+20,
+        "e_21": 1e+21,
+        "e_30": 1e+30,
+        "neg_e_m5": -1e-05,
+        "neg_e_21": -1e+21
+      },
+      "expected_canonical": "{\"e_20\":100000000000000000000,\"e_21\":1e+21,\"e_30\":1e+30,\"e_m5\":0.00001,\"e_m6\":0.000001,\"e_m7\":1e-7,\"neg_e_21\":-1e+21,\"neg_e_m5\":-0.00001}",
+      "expected_sha256": "81798d709db49fd9fc9732cd7cd8a726d9117e339bb41b6d78d08db5e1ef9083"
+    },
+    {
+      "id": "rfc8785-appendix-b-ieee754-extremes",
+      "description": "RFC 8785 Appendix B IEEE 754 binary64 shortest round-trip and extreme values.",
+      "input": {
+        "min_subnormal": 5e-324,
+        "max_double": 1.7976931348623157e+308,
+        "third_ish": 333333333.3333333,
+        "tiny": 1e-27,
+        "two_milli": 0.002,
+        "just_below_e21": 9.999999999999999e+20,
+        "point_three_sum": 0.30000000000000004
+      },
+      "expected_canonical": "{\"just_below_e21\":999999999999999900000,\"max_double\":1.7976931348623157e+308,\"min_subnormal\":5e-324,\"point_three_sum\":0.30000000000000004,\"third_ish\":333333333.3333333,\"tiny\":1e-27,\"two_milli\":0.002}",
+      "expected_sha256": "330beae9c23cffc6f04303cbaf23ed5f973291198ef07a207de06a39ff272643"
+    },
+    {
+      "id": "rfc8785-string-escapes-and-unicode",
+      "description": "RFC 8785 section 3.2.2.2 control escapes (lowercase hex), unescaped solidus (/), raw UTF-8, DEL U+007F, and preserved NFD/NFC forms.",
+      "input": {
+        "controls": "\u0000\b\t\n\u000b\f\r\u001f",
+        "quotes_slash": "\"\\/\\",
+        "non_ascii": "\u20ac \u65e5\u672c\u8a9e \ud83d\ude00",
+        "nfd_preserved": "e\u0301",
+        "nfc_preserved": "\u00e9",
+        "del_char": "\u007f"
+      },
+      "expected_canonical": "{\"controls\":\"\\u0000\\b\\t\\n\\u000b\\f\\r\\u001f\",\"del_char\":\"\u007f\",\"nfc_preserved\":\"\u00e9\",\"nfd_preserved\":\"e\u0301\",\"non_ascii\":\"\u20ac \u65e5\u672c\u8a9e \ud83d\ude00\",\"quotes_slash\":\"\\\"\\\\/\\\\\"}",
+      "expected_sha256": "da758054ce3a24f4482523423630889456a6da84d011e66e93019cb33e230068"
+    },
+    {
+      "id": "rfc8785-nested-structures-and-primitives",
+      "description": "Nested objects recursively sorted while arrays preserve element order; booleans, null, and empty containers.",
+      "input": {
+        "z": [
+          true,
+          false,
+          null,
+          {},
+          []
+        ],
+        "a": {
+          "b": 1.0,
+          "a": [
+            3,
+            2,
+            1
+          ]
+        },
+        "m": ""
+      },
+      "expected_canonical": "{\"a\":{\"a\":[3,2,1],\"b\":1},\"m\":\"\",\"z\":[true,false,null,{},[]]}",
+      "expected_sha256": "ae3b96f51cd00dc867adbcebb6fe2dbef329a1820e42d0c4bb89c12d0c013b28"
+    },
+    {
+      "id": "rfc8785-safe-integers-boundary",
+      "description": "Exact IEEE 754 binary64 integer boundaries (+/- (2^53 - 1) and 2^53).",
+      "input": {
+        "max_safe": 9007199254740991,
+        "min_safe": -9007199254740991,
+        "two_53": 9007199254740992
+      },
+      "expected_canonical": "{\"max_safe\":9007199254740991,\"min_safe\":-9007199254740991,\"two_53\":9007199254740992}",
+      "expected_sha256": "89dcd185d16cc358ffd5a5e282efcae6e117294265926e0cce66cfbeaa62430d"
+    },
+    {
+      "id": "tdc-realistic-tensor-outputs",
+      "description": "Realistic TDC receipt outputs combining normalized vectors, integer-valued floats, -0.0, 1e-5, and 1e21.",
+      "input": {
+        "row_norms": [
+          5.0,
+          1e-05,
+          1e+21,
+          -0.0
+        ],
+        "normalized": [
+          [
+            0.6,
+            0.8,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "expected_canonical": "{\"normalized\":[[0.6,0.8,0],[1,0,0],[1,0,0],[0,0,0]],\"row_norms\":[5,0.00001,1e+21,0]}",
+      "expected_sha256": "e6807a24bb19c689d6585f0708608e1e36f06ee1ef72afb00aa9ac33b9b0f0f8"
+    }
+  ]
+}

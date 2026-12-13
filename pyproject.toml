@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "true-digital-commons"
-version = "0.1.0a1"
-description = "Open, vendor-neutral cross-ecosystem bridge standard (tdc.bridge.v1) connecting PyTorch, Java, .NET, Arrow, Rust, Node, and AI tools with verifiable semantic borders."
+version = "0.1.0a2"
+description = "Draft local protocol and reference tools for exchanging and verifying cross-language requests and receipts."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.11"
@@ -28,13 +28,92 @@ dependencies = []
 [project.optional-dependencies]
 tensors = ["numpy>=1.26"]
 arrow = ["pyarrow>=15.0"]
-dev = ["pytest>=8.3.0", "ruff>=0.8.0"]
+dev = ["pytest>=8.3.0", "ruff>=0.8.0", "jsonschema>=4.18"]
 
 [project.scripts]
 tdc = "true_digital_commons.cli:main"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/true_digital_commons"]
+# New public files require an explicit release entry.
+only-include = [
+    "/src/true_digital_commons/__init__.py",
+    "/src/true_digital_commons/adapters.py",
+    "/src/true_digital_commons/cli.py",
+    "/src/true_digital_commons/core.py",
+    "/src/true_digital_commons/jcs.py",
+]
+exclude = [
+    ".hzm/**",
+    "**/.hzm/**",
+    ".cache/**",
+    "**/.cache/**",
+    "**/__pycache__/**",
+    "**/*.pyc",
+    "**/.env*",
+    "**/*.key",
+    "**/*.pem",
+    "**/audit_lane/**",
+]
+
+[tool.hatch.build.targets.wheel.sources]
+"src" = ""
+
+[tool.hatch.build.targets.wheel.force-include]
+"schemas/tdc-capability.v1.schema.json" = "true_digital_commons/schemas/tdc-capability.v1.schema.json"
+"schemas/tdc-invoke.v1.schema.json" = "true_digital_commons/schemas/tdc-invoke.v1.schema.json"
+"schemas/tdc-receipt.v1.schema.json" = "true_digital_commons/schemas/tdc-receipt.v1.schema.json"
+
+[tool.hatch.build.targets.sdist]
+# New public files require an explicit release entry.
+only-include = [
+    "/CAMPAIGN.md",
+    "/LICENSE",
+    "/README.md",
+    "/SPEC.md",
+    "/pyproject.toml",
+    "/bridges/arrow_ipc/arrow_provider.py",
+    "/bridges/arrow_ipc/capability.json",
+    "/bridges/dotnet/Program.cs",
+    "/bridges/dotnet/TdcDotnetClient.csproj",
+    "/bridges/dotnet_provider/JcsCanonicalizer.cs",
+    "/bridges/dotnet_provider/Program.cs",
+    "/bridges/dotnet_provider/TdcDotnetProvider.csproj",
+    "/bridges/dotnet_provider/capability.json",
+    "/bridges/dotnet_provider/sample_request.json",
+    "/bridges/java/TdcBridgeClient.java",
+    "/bridges/python_tensor/capability.json",
+    "/bridges/python_tensor/sample_request.json",
+    "/bridges/python_tensor/tensor_provider.py",
+    "/bridges/node/verify-norm-sample.mjs",
+    "/examples/vectors/jcs-rfc8785-vectors.json",
+    "/schemas/tdc-capability.v1.schema.json",
+    "/schemas/tdc-invoke.v1.schema.json",
+    "/schemas/tdc-receipt.v1.schema.json",
+    "/src/true_digital_commons/__init__.py",
+    "/src/true_digital_commons/adapters.py",
+    "/src/true_digital_commons/cli.py",
+    "/src/true_digital_commons/core.py",
+    "/src/true_digital_commons/jcs.py",
+    "/tests/test_tdc.py",
+    "/tests/test_public_interop.py",
+]
+exclude = [
+    ".hzm/**",
+    "**/.hzm/**",
+    ".cache/**",
+    "**/.cache/**",
+    "**/__pycache__/**",
+    "**/*.pyc",
+    "**/.env*",
+    "**/*.key",
+    "**/*.pem",
+    "**/audit_lane/**",
+    "bridges/dotnet/bin/**",
+    "bridges/dotnet/obj/**",
+    "bridges/dotnet_provider/bin/**",
+    "bridges/dotnet_provider/obj/**",
+    "bridges/java/*.class",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

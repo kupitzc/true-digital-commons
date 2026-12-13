@@ -8,6 +8,7 @@ True Digital Commons is a draft local protocol for exchanging requests and recei
 | C# client → Python tensor provider | Request ID, status, finite probabilities in range, and row sums within 0.000001 of one. It displays the provider's digest. |
 | Java client → Python tensor provider | A demonstration using a fixed request and selected textual receipt markers |
 | Python client → Arrow IPC provider | File location, SHA-256 and required Arrow column names. Use the optional `arrow` dependency. |
+| Python client → .NET provider → independent Node reader | Python checks the receipt using RFC 8785. For the bundled sample, Node recomputes its SHA-256 and checks the normalized coordinates and row lengths against arithmetic reference values. |
 
 ## Try a tensor exchange
 
@@ -24,6 +25,21 @@ The receipt includes two rows of logits and probabilities, the provider backend,
 A capability descriptor names the executable to start. Inspect the descriptor and trust its provider before using `tdc invoke`. The process inherits your account permissions. A digest can detect altered output when independently recalculated. It does not authenticate a provider or authorize an executable.
 
 ## Run the other examples
+
+With .NET SDK 8 and Node 22 installed, you can check a receipt in three languages from the source root. For input rows `[3,4,0]`, `[1,2,2]`, and `[0,0,0]`, the expected lengths are 5, 3, and 0. The example defines the zero row's normalized coordinates as three zeros.
+
+```sh
+tdc invoke bridges/dotnet_provider/capability.json --input bridges/dotnet_provider/sample_request.json --timeout 120 --json | node bridges/node/verify-norm-sample.mjs
+```
+
+The expected output digest is `53c4404ccd14dc88ed280b9f6662ac5083999fdbbd9c40d2694b323a12d6dca1`. Both the Python and C# implementations also check eight shared byte-and-hash fixtures. [Canonicalization fixtures](examples/vectors/jcs-rfc8785-vectors.json)
+
+The export commands read a capability descriptor and write JSON for another tool to consume.
+
+```sh
+tdc export-mcp bridges/dotnet_provider/capability.json
+tdc export-hzm bridges/dotnet_provider/capability.json --input bridges/dotnet_provider/sample_request.json
+```
 
 ```sh
 # .NET SDK 8+

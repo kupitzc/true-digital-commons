@@ -1,6 +1,6 @@
 # True Digital Commons draft wire format
 
-`tdc.bridge.v1` is an experimental local interoperability protocol. This revision provides one [JSON Schema](schemas/tdc-capability.v1.schema.json) for a capability descriptor. The request and receipt formats are described below.
+`tdc.bridge.v1` is an experimental local interoperability protocol. Its three Draft 2020-12 schemas also ship in the Python wheel. Load them offline with `importlib.resources.files("true_digital_commons").joinpath("schemas")`. [Capability](schemas/tdc-capability.v1.schema.json) · [Request](schemas/tdc-invoke.v1.schema.json) · [Receipt](schemas/tdc-receipt.v1.schema.json)
 
 ## Capability
 
@@ -18,12 +18,19 @@ Send one UTF-8 JSON object followed by a newline. The request identifies a capab
 
 ## Receipt
 
-The provider emits a `tdc.receipt.v1` object containing the original request and capability IDs, status, runtime metadata, an outputs object, an artifacts list and `output_sha256`. In the tensor example, outputs contain logits and probabilities with a shape declared by the selected capability. The Python client reads the last nonempty output line.
+The provider emits a `tdc.receipt.v1` object containing the original request and capability IDs, status, runtime metadata, an outputs object, an artifacts list and `output_sha256`. In the tensor example, outputs contain logits and probabilities with a shape declared by the selected capability. The Python client requires exactly one nonempty NDJSON receipt line on standard output. Providers can send diagnostics to standard error.
 
 The Python reference client checks the IDs, successful status and output digest. It requires each declared output port and checks any declared output byte bound against the serialized outputs object. For tensors it checks rectangular numeric data, declared dimensions and requested finiteness. An Arrow output contains an `artifact_file` and SHA-256. The verifier resolves the path below its artifact directory, hashes the file and checks any declared column names. It uses the file referenced by the output port for these checks.
 
-The output digest is SHA-256 of the UTF-8 encoding of Python's `json.dumps(outputs, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)`. Cross-language implementations need matching serialization, including float formatting. A successful receipt binds the output bytes to the supplied digest. An independent numerical reference is needed to establish accuracy. Dtype, tolerance and determinism declarations describe intended behavior. The generic client does not independently establish them.
+The output digest covers only the `outputs` object. The `runtime.canonicalization` field selects the byte representation before SHA-256.
+
+| Profile | Input to SHA-256 |
+| --- | --- |
+| Omitted or `tdc-v0.1-json` | UTF-8 encoding of Python's `json.dumps(outputs, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)` |
+| `rfc8785-jcs` | UTF-8 canonical JSON with ECMAScript number formatting and UTF-16 property sorting. The reference implementations require integer inputs to be exactly representable in binary64. [RFC 8785](https://www.rfc-editor.org/rfc/rfc8785) |
+
+The Python client rejects unknown profiles. A digest establishes agreement on the encoded output. The .NET sample includes an independent numerical reference for its answer. Dtype, tolerance and determinism are provider declarations.
 
 ## Interoperability scope
 
-Python currently supplies the validating client. Java and .NET supply example callers with the checks described in the [README](README.md). Arrow IPC is the shipped file transport. ONNX, Safetensors, cross-language canonicalization vectors and agent-tool adapters are roadmap work.
+The CLI exports an MCP tool definition and a Harmonizer validation or invocation recipe. MCP output preserves the declared transport and determinism under `_meta.tdc`. Its optional behavior hints are omitted because v1 has no fields declaring filesystem effects, repeat-call effects or external access. Live MCP serving remains a roadmap item. The language examples and their checks are listed in the [README](README.md).

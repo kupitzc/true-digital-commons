@@ -1,0 +1,33 @@
+{
+  "schema_version": "tdc.capability.v1",
+  "id": "dotnet-tensor-l2norm-v1",
+  "version": "0.1.0",
+  "title": ".NET 8 Row-Wise L2 Tensor Normalization & Norm Operator",
+  "description": "Computes deterministic, overflow-safe row-wise Euclidean (L2) norms and unit-normalized vectors over a 2D float64 tensor in C# (.NET 8) with zero external NuGet dependencies, returning RFC 8785 JCS canonical SHA-256 receipts.",
+  "ecosystem": "dotnet",
+  "license": "Apache-2.0",
+  "transport": "stdio-ndjson",
+  "command": [
+    "dotnet",
+    "run",
+    "--verbosity",
+    "quiet",
+    "--no-launch-profile",
+    "--project",
+    "{capability_dir}/TdcDotnetProvider.csproj"
+  ],
+  "inputs": {
+    "x": { "kind": "tensor", "dtype": "float64", "shape": [null, 3] }
+  },
+  "outputs": {
+    "normalized": { "kind": "tensor", "dtype": "float64", "shape": [null, 3] },
+    "row_norms": { "kind": "tensor", "dtype": "float64", "shape": [null] }
+  },
+  "borders": {
+    "finite_only": true,
+    "deterministic": true,
+    "tolerance_atol": 1e-9,
+    "max_output_bytes": 1048576
+  },
+  "interop_standards": ["JSON-Schema-2020-12", "RFC-8785-JCS", "SPDX", "SHA-256"]
+}
