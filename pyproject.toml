@@ -1,0 +1,44 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "true-digital-commons"
+version = "0.1.0a1"
+description = "Open, vendor-neutral cross-ecosystem bridge standard (tdc.bridge.v1) connecting PyTorch, Java, .NET, Arrow, Rust, Node, and AI tools with verifiable semantic borders."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+authors = [
+    { name = "Colin N. Kupitz", email = "kupitzc@gmail.com" },
+]
+keywords = [
+    "open-standard",
+    "digital-commons",
+    "interoperability",
+    "pytorch",
+    "java",
+    "dotnet",
+    "apache-arrow",
+    "onnx",
+    "mcp",
+]
+dependencies = []
+
+[project.optional-dependencies]
+tensors = ["numpy>=1.26"]
+arrow = ["pyarrow>=15.0"]
+dev = ["pytest>=8.3.0", "ruff>=0.8.0"]
+
+[project.scripts]
+tdc = "true_digital_commons.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/true_digital_commons"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

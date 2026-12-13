@@ -1,0 +1,27 @@
+{
+  "schema_version": "tdc.capability.v1",
+  "id": "py-tensor-softmax-v1",
+  "version": "0.1.0",
+  "title": "PyTorch / NumPy Compatible Linear + Softmax Tensor Operator",
+  "description": "Applies deterministic linear projection + row-wise softmax to a 2D float32/float64 batch tensor. Uses torch.Tensor when PyTorch is installed and falls back transparently to NumPy or Python stdlib math with identical numerical borders.",
+  "ecosystem": "pytorch",
+  "license": "Apache-2.0",
+  "transport": "stdio-ndjson",
+  "command": ["{python}", "-B", "{capability_dir}/tensor_provider.py"],
+  "inputs": {
+    "x": { "kind": "tensor", "dtype": "float64", "shape": [null, 3] },
+    "weights": { "kind": "tensor", "dtype": "float64", "shape": [3, 2] },
+    "bias": { "kind": "tensor", "dtype": "float64", "shape": [2] }
+  },
+  "outputs": {
+    "logits": { "kind": "tensor", "dtype": "float64", "shape": [null, 2] },
+    "probs": { "kind": "tensor", "dtype": "float64", "shape": [null, 2] }
+  },
+  "borders": {
+    "finite_only": true,
+    "deterministic": true,
+    "tolerance_atol": 1e-6,
+    "max_output_bytes": 1048576
+  },
+  "interop_standards": ["PyTorch", "ONNX", "JSON-Schema-2020-12", "SPDX", "SHA-256"]
+}

@@ -1,0 +1,35 @@
+name: True Digital Commons CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  cross-ecosystem-conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Install Python test deps
+        run: python -m pip install pytest ruff numpy pyarrow
+      - name: Lint and test Python + Arrow + .NET bridges
+        run: |
+          ruff check src tests bridges
+          PYTHONPATH=src pytest -q
+      - name: Compile and run JDK 21 -> Python/PyTorch tensor bridge
+        run: |
+          javac bridges/java/TdcBridgeClient.java
+          java -cp bridges/java TdcBridgeClient bridges/python_tensor/tensor_provider.py python
