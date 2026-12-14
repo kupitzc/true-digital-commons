@@ -1,0 +1,13 @@
+{
+  "schema_version": "tdc.capability.v1",
+  "id": "project-guide-verify-v1",
+  "title": "Verify a project description and usage guide",
+  "version": "1.0",
+  "ecosystem": "python",
+  "license": "Apache-2.0",
+  "transport": "stdio-ndjson",
+  "command": ["{python}", "-B", "{capability_dir}/verify.py"],
+  "inputs": {"anchor": {"kind": "json"}, "manifest_b64": {"kind": "json"}, "documents_b64": {"kind": "json"}},
+  "outputs": {"verified": {"kind": "json"}},
+  "borders": {"finite_only": true, "deterministic": true, "max_output_bytes": 1024}
+}

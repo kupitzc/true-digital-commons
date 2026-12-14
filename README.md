@@ -10,6 +10,14 @@ True Digital Commons is a draft local protocol for exchanging requests and recei
 | Python client → Arrow IPC provider | File location, SHA-256 and required Arrow column names. Use the optional `arrow` dependency. |
 | Python client → .NET provider → independent Node reader | Python checks the receipt using RFC 8785. For the bundled sample, Node recomputes its SHA-256 and checks the normalized coordinates and row lengths against arithmetic reference values. |
 
+## Verify a project handoff
+
+To verify a project handoff, run the following command from a source checkout after installation. It checks the supplied project identity and files against a separately supplied manifest hash, and returns a receipt containing hashes. [Wire format and trust assumptions](SPEC.md#optional-project-guide-verification)
+
+```sh
+tdc invoke bridges/project_guide/capability.json --input bridges/project_guide/sample_request.json --json
+```
+
 ## Try a tensor exchange
 
 From the source root, use a Python 3.11+ virtual environment. The tensor example works with the standard library. If PyTorch or NumPy is installed, the example uses that backend and reports it.

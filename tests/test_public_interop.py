@@ -1,3 +1,5 @@
+import base64
+import hashlib
 import json
 import shutil
 import subprocess
@@ -24,7 +26,7 @@ def contract(name):
     return Draft202012Validator(schema)
 
 
-@pytest.mark.parametrize("provider", ["python_tensor", "arrow_ipc", "dotnet_provider"])
+@pytest.mark.parametrize("provider", ["python_tensor", "arrow_ipc", "dotnet_provider", "project_guide"])
 def test_descriptor_exports(provider):
     path = ROOT / "bridges" / provider / "capability.json"
     cap = load_json(path)
@@ -70,6 +72,48 @@ def test_python_canonical_vectors():
     for vector in load_json(VECTOR_FILE)["vectors"]:
         assert jcs_dumps(vector["input"]) == vector["expected_canonical"], vector["id"]
         assert jcs_sha256(vector["input"]) == vector["expected_sha256"], vector["id"]
+
+
+def test_guides_bind_both_roles_and_keep_text_out_of_receipt():
+    directory = ROOT / "bridges/project_guide"
+    inputs = load_json(directory / "sample_request.json")["inputs"]
+    receipt = invoke_capability(directory / "capability.json", inputs, request_id="guide-demo")
+    contract("receipt").validate(receipt)
+    verified = receipt["outputs"]["verified"]
+    assert verified == {**inputs["anchor"], "sha256": {
+        k: hashlib.sha256(base64.b64decode(v)).hexdigest()
+        for k, v in inputs["documents_b64"].items()}}
+    assert jcs_sha256(receipt["outputs"]) == receipt["output_sha256"]
+    assert "Verify the" not in json.dumps(receipt)
+
+
+@pytest.mark.parametrize("change", ["bytes", "role", "project", "pin", "extra", "duplicate"])
+def test_guide_failures_are_private(change):
+    import sys
+
+    directory = ROOT / "bridges/project_guide"
+    inputs = load_json(directory / "sample_request.json")["inputs"]
+    docs = inputs["documents_b64"]
+    if change == "bytes":
+        docs["usage"] = base64.b64encode(b"new private sentence").decode()
+    elif change == "role":
+        docs["usage"], docs["description"] = docs["description"], docs["usage"]
+    elif change == "project":
+        inputs["anchor"]["project_id"] = "other-demo"
+    elif change == "pin":
+        inputs["anchor"]["manifest_sha256"] = "0" * 64
+    elif change == "extra":
+        docs["preferences"] = docs["usage"]
+    else:
+        raw = base64.b64decode(inputs["manifest_b64"]).replace(b"{", b'{"project_id":"other",', 1)
+        inputs["manifest_b64"] = base64.b64encode(raw).decode()
+        inputs["anchor"]["manifest_sha256"] = hashlib.sha256(raw).hexdigest()
+    req = {"schema_version":"tdc.invoke.v1", "capability_id":"project-guide-verify-v1",
+           "request_id":"fixture", "inputs":inputs}
+    result = subprocess.run([sys.executable, str(directory / "verify.py")],
+                            input=json.dumps(req).encode(), capture_output=True, check=False)
+    assert result.returncode != 0 and not result.stdout
+    assert result.stderr.strip() == b"Guide verification failed."
 
 
 @pytest.mark.skipif(not shutil.which("dotnet"), reason=".NET SDK required")

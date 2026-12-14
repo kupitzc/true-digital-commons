@@ -34,3 +34,11 @@ The Python client rejects unknown profiles. A digest establishes agreement on th
 ## Interoperability scope
 
 The CLI exports an MCP tool definition and a Harmonizer validation or invocation recipe. MCP output preserves the declared transport and determinism under `_meta.tdc`. Its optional behavior hints are omitted because v1 has no fields declaring filesystem effects, repeat-call effects or external access. Live MCP serving remains a roadmap item. The language examples and their checks are listed in the [README](README.md).
+
+## Optional project guide verification
+
+The `project-guide-verify-v1` capability consumes three JSON ports. `anchor` contains the expected `project_id`, a full lowercase Git `revision` (40 or 64 hex digits) and the SHA-256 of the original manifest bytes as `manifest_sha256`. Supply the anchor through a trusted handoff. The caller retrieves the three files at that revision with its own read permission. The offline verifier can confirm consistency with the anchor; it cannot establish Git provenance independently.
+
+`manifest_b64` encodes the exact UTF-8 bytes of a [Harmonizer guide manifest](https://github.com/kupitzc/harmonizer-protocol/blob/main/docs/PROJECT_CALLS.md#portable-guide-verification). `documents_b64` maps exactly `description` and `usage` to their original UTF-8 file bytes in standard padded base64. Maximum sizes are 16 KiB for the manifest and 128 KiB per guide. Preserve any document BOM, CRLF and final newline. Reject duplicate keys, digest mismatches and missing or extra roles.
+
+On success the `verified` output contains the anchor and the verified `sha256` role map. The TDC receipt hashes that output using RFC 8785. Failure produces no success receipt. The provider requires no network, credentials, repository checkout or model. An operator decides who can receive the input bytes and the receipt metadata. The [public fixture](bridges/project_guide/sample_request.json) uses invented content and an illustrative revision.

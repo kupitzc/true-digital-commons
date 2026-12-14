@@ -1,0 +1,14 @@
+{
+  "inputs": {
+    "anchor": {
+      "project_id": "garden-demo",
+      "revision": "1234567890abcdef1234567890abcdef12345678",
+      "manifest_sha256": "68865d76d2f8142e89c8e5ba8e2c7fa4bf942ab4689dd60d1a013779c61737a0"
+    },
+    "manifest_b64": "ewogICJwcm9qZWN0X2lkIjogImdhcmRlbi1kZW1vIiwKICAic2NoZW1hIjogImhhcm1vbml6ZXIucHJvamVjdF9ndWlkZS52MSIsCiAgInNoYTI1NiI6IHsKICAgICJkZXNjcmlwdGlvbiI6ICI0NTEwMTFmNDY1ZjU5ZDE3NjE3ZDYzNTYxYmQ2OGMwYjc3MjZlODkyYTY2ZTBmYmMwYWZhOGRhNGY2Y2U0YmJkIiwKICAgICJ1c2FnZSI6ICI4MWM2MjQ1Y2M3NTVmNjZmYTY0OGVkNDgxMGQwMGIzMWRhMGJlMzFmOTU4MWZmZjY2YmQ1OTFjMmZkNmRiZjMxIgogIH0KfQo=",
+    "documents_b64": {
+      "description": "RmllbGQgbm90ZXMgZm9yIGFuIGludmVudGVkIGdhcmRlbi4K",
+      "usage": "77u/VmVyaWZ5IHRoZSBjYWbDqSBwbG90Lg0K"
+    }
+  }
+}
